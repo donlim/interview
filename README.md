@@ -44,3 +44,73 @@ the reasoning.
 - Auth/SSO polish (a stubbed login is fine)
 - Production-grade CI/CD
 - Algorithmic puzzle-solving — this is a product-building exercise
+
+## Running locally
+
+Requires Python 3.9+ and Node 18+. One command sets everything up and runs both
+servers:
+
+```
+./dev.sh
+```
+
+Then open http://localhost:5173. First run creates the Python venv, installs
+deps, and `npm install`s the frontend, so give it a minute.
+
+Or run the two halves separately:
+
+```
+# backend  -> http://localhost:8000
+cd backend && python3 -m venv .venv && ./.venv/bin/pip install -r requirements.txt
+./.venv/bin/python -m uvicorn app.main:app --port 8000
+
+# frontend -> http://localhost:5173  (proxies /api to the backend)
+cd frontend && npm install && npm run dev
+```
+
+### What works today
+
+- **Stubbed auth**: pick a user from the top-right switcher (seeded: Ada, Grace,
+  Alan). Open a second browser tab as a different user to see shared state.
+- **Workspaces + membership**: create a workspace (creator = owner); add other
+  users as members from the Members panel. Every route is membership-scoped, and
+  members see each other's uploads and chats. Switch the "Acting as" user (or open
+  a second tab) to see it from another member's view.
+- **Upload + ingestion**: upload a PDF / PPTX / XLSX. It extracts, chunks, and
+  indexes synchronously (small files), ending at `indexed` or `failed`.
+- **Search**: keyword search across a workspace's indexed documents, with
+  citation anchors (`p.3`, `slide 5`, sheet name).
+- **Chat**: ask questions against the workspace's documents. Tick specific
+  documents to scope the chat to them (one or more); answers come back with
+  `[n]` citations labeled by **document name + location**.
+- **Agent report**: one click generates a markdown report summarizing the
+  workspace's documents.
+
+### The Anthropic key (optional)
+
+Chat and the agent report run on a **stub LLM** with no key — enough to see the
+full loop. For real answers, put your key in `backend/.env`:
+
+```
+ANTHROPIC_API_KEY=sk-ant-...
+```
+
+`backend/.env` is gitignored, so the key is never committed. With no key set, the
+app automatically falls back to the stub (`backend/core/llm.py`).
+
+### Layout
+
+```
+frontend/   React + Vite (TypeScript) — upload, search, chat, agent report
+backend/    FastAPI + SQLite
+  app/         routes, stubbed auth, schema
+  core/        retriever (FTS5 search) + llm (Anthropic / stub)
+  ingestion/   PDF/PPTX/XLSX extractors + chunker
+  db/schema.sql
+infra/       architecture.md — TODO
+```
+
+This is a deliberately minimal POC: synchronous ingestion, SQLite + FTS5, no
+object store, no background queue, no code-execution sandbox. Those are the
+things you'd add under real load — that reasoning belongs in
+`infra/architecture.md` (not yet written).

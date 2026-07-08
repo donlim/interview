@@ -1,0 +1,14 @@
+# Web framework
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+python-multipart==0.0.20   # multipart form parsing for file uploads (P2)
+
+# Document extraction (P2) — the only "content" deps; no stdlib equivalent exists
+pymupdf==1.25.1            # PDF
+python-pptx==1.0.2         # PPTX
+openpyxl==3.1.5            # XLSX
+
+# LLM for chat + agent (P3/P4). Client is behind an interface; runs stubbed with no key.
+anthropic==0.42.0
+
+# NOTE: SQLite, FTS5, asyncio, and SSE are all Python stdlib — no dependency needed.

@@ -1,0 +1,16 @@
+# Python
+backend/.venv/
+backend/data/
+__pycache__/
+*.pyc
+
+# Node
+frontend/node_modules/
+frontend/dist/
+
+# Env / secrets — never commit the Anthropic key
+.env
+*.env
+
+# OS
+.DS_Store
