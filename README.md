@@ -107,10 +107,9 @@ backend/    FastAPI + SQLite
   core/        retriever (FTS5 search) + llm (Anthropic / stub)
   ingestion/   PDF/PPTX/XLSX extractors + chunker
   db/schema.sql
-infra/       architecture.md — TODO
+infra/       architecture.md — infra choices + how it scales
 ```
 
 This is a deliberately minimal POC: synchronous ingestion, SQLite + FTS5, no
-object store, no background queue, no code-execution sandbox. Those are the
-things you'd add under real load — that reasoning belongs in
-`infra/architecture.md` (not yet written).
+object store, no background queue, no code-execution sandbox. See
+`infra/architecture.md` for each choice and what changes under real load.
